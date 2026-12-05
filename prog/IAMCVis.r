@@ -41,6 +41,7 @@ options(future.globals.maxSize= sizememory)
 options(bitmapType = 'cairo')
 
 #---------------switches to specify the run condition -----
+svgout <- "off" #SVG output of all figures: "on" writes an SVG next to every PNG. "off" (default) writes only the SVGs that r2ppt.r puts into the pptx (data/pptlist.txt)
 submodule <- as.numeric(args[5]) #1: AIMHub, 2: IntTool
 if(submodule==1){
 	maindirloc <- "../../"
@@ -69,6 +70,18 @@ print(threadsnum)
 mergecolnum <- 6 #merge figure facet number of columns
 RegSpec <- 0 #Regional specification if turned into 1, the regional list is loaded for the regional plot
 #---------------End of switches to specify the run condition -----
+
+#SVG files needed for the pptx (r2ppt.r) are written also when svgout is off
+svgneed <- character(0)
+if(svgout!="on" && file.exists("../data/pptlist.txt")){
+  pptlist0 <- read.table("../data/pptlist.txt", header = TRUE, sep = "\t", stringsAsFactors = FALSE)
+  svgneed <- ifelse(pptlist0$regionflag=="Multi",
+                    paste0(outdir,"multiReg",pptlist0$region,"/svg/",pptlist0$name,"_",pptlist0$region,".svg"),
+                    paste0(outdir,"byRegion/",pptlist0$region,"/svg/",pptlist0$name,"_",pptlist0$region,".svg"))
+}
+ggsave_svg <- function(plot, file, ...){
+  if(svgout=="on" || file %in% svgneed){ggsave(plot, file = file, ...)}
+}
 
 #Color specification and other figure settings
 OrRdPal <- brewer.pal(9, "OrRd")
@@ -344,7 +357,7 @@ funcMultiVarLinePlotGen <- function(rr,progr){
       annotate("segment",x=miny,xend=maxy,y=0,yend=0,linetype="dashed",color="grey")+theme(legend.title=element_blank())
       allplot[[MultiLineItem]] <- plot1 
       ggsave(plot1, file=paste0(outdir,"byRegion/",rr,"/png/merge/",MultiLineItem,"_",rr,".png"), device = "png", dpi = 150, width=numcol*3+2, height=numrow*3,limitsize=FALSE)
-      ggsave(plot1, file=paste0(outdir,"byRegion/",rr,"/svg/merge/",MultiLineItem,"_",rr,".svg"), width=numcol*3+2, height=numrow*3,device = "svg",limitsize = FALSE, units = "in")
+      ggsave_svg(plot1, file=paste0(outdir,"byRegion/",rr,"/svg/merge/",MultiLineItem,"_",rr,".svg"), width=numcol*3+2, height=numrow*3,device = "svg",limitsize = FALSE, units = "in")
     }
   }
 }  
@@ -384,7 +397,7 @@ funcplotgen <- function(rr,progr){
       allplot_nonleg[[nalist[i]]] <- plot.0+ theme(legend.position="none")
       if(varlist$V2.x[i]<=2){
         ggsave(plot.0, file=paste0(outdir,"byRegion/",rr,"/png/line/",varlist$V1[i],"_",rr,".png"), device = "png", dpi = 72, width=max(7,5+numitem*0.3), height=max(5,numitem*0.2),limitsize=FALSE)
-        ggsave(plot.0, file=paste0(outdir,"byRegion/",rr,"/svg/line/",varlist$V1[i],"_",rr,".svg"), width=max(7,numitem*0.25), height=max(5,numitem*0.15),limitsize=FALSE,device = "svg", units = "in")
+        ggsave_svg(plot.0, file=paste0(outdir,"byRegion/",rr,"/svg/line/",varlist$V1[i],"_",rr,".svg"), width=max(7,numitem*0.25), height=max(5,numitem*0.15),limitsize=FALSE,device = "svg", units = "in")
       }
     }
     plotflag[[nalist[i]]] <- nrow(filter(Data4Plot,ModName!="Reference"))
@@ -403,7 +416,7 @@ funcplotgen <- function(rr,progr){
     # Save PNG and SVG
         ggsave(g, file = paste0(outdir, "byRegion/", rr, "/png/merge/", filename_base, "_", rr, ".png"),
           device = "png", dpi = 72, width = width, height = height, limitsize = FALSE)
-    ggsave(g, file = paste0(outdir, "byRegion/", rr, "/svg/merge/", filename_base, "_", rr, ".svg"),
+    ggsave_svg(g, file = paste0(outdir, "byRegion/", rr, "/svg/merge/", filename_base, "_", rr, ".svg"),
            device = "svg", width = width, height = height, units = "in", limitsize = FALSE)
   }
   
@@ -527,7 +540,7 @@ funcAreaPlotGen <- function(rr,progr){
       plot3 <- plot1 + ggtitle(str_wrap(paste(rr,AreaItem,sep=" "), width=50))+facet_wrap(ModName ~ SCENARIO)
       allplot[[AreaItem]] <- plot3 
       ggsave(plot3, file=paste0(outdir,"byRegion/",rr,"/png/merge/",AreaItem,"_",rr,".png"), device = "png", dpi = 72, width=numcol*2, height=numrow*2+2,limitsize=FALSE)
-      ggsave(plot3, file=paste0(outdir,"byRegion/",rr,"/svg/merge/",AreaItem,"_",rr,".svg"), width=numcol*2, height=numrow*2+2,device = "svg",limitsize = FALSE, units = "in")
+      ggsave_svg(plot3, file=paste0(outdir,"byRegion/",rr,"/svg/merge/",AreaItem,"_",rr,".svg"), width=numcol*2, height=numrow*2+2,device = "svg",limitsize = FALSE, units = "in")
       plotflag[[AreaItem]] <- nrow(XX)  
     }
   }
@@ -564,7 +577,7 @@ funcBarStackPlotGen <- function(rr,progr){
         ggtitle(str_wrap(paste(rr,barItem,sep=" "), width=50))+facet_wrap(ModName ~ SCENARIO)
       allplot[[barItem]] <- plotX 
       ggsave(plotX, file=paste0(outdir,"byRegion/",rr,"/png/merge/",barItem,"_",rr,".png"), device = "png", dpi = 72, width=numcol*8, height=numcol*6,limitsize=FALSE)
-      ggsave(plotX, file=paste0(outdir,"byRegion/",rr,"/svg/merge/",barItem,"_",rr,".svg"), width=numcol*8, height=numcol*6,device = "svg",limitsize = FALSE, units = "in")
+      ggsave_svg(plotX, file=paste0(outdir,"byRegion/",rr,"/svg/merge/",barItem,"_",rr,".svg"), width=numcol*8, height=numcol*6,device = "svg",limitsize = FALSE, units = "in")
       plotflag[[barItem]] <- nrow(XX)  
     }
   }
@@ -594,7 +607,7 @@ funcBarPlotGen <- function(rr,progr){
         xlab("Scenario") + ylab(str_wrap(paste0(varbarlist$V2.y[i]," (",varbarlist$V3[i],")"), width=40) ) +  ggtitle(str_wrap(paste0(rr," ",varbarlist$V2.y[i]), width=50)) +
         theme(legend.title=element_blank()) +facet_wrap(~Y,scales="free")
       ggsave(plot.0, file=paste0(outdir,"byRegion/",rr,"/png/bar/",varbarlist$V1[i],"_",rr,".png"), device = "png", dpi = 72, width=max(7,numitem*1), height=max(7,numitem*0.3),limitsize=FALSE)
-      ggsave(plot.0, file=paste0(outdir,"byRegion/",rr,"/svg/bar/",varbarlist$V1[i],"_",rr,".svg"), width=max(7,numitem*1), height=max(7,numitem*0.3),device = "svg",limitsize = FALSE, units = "in")
+      ggsave_svg(plot.0, file=paste0(outdir,"byRegion/",rr,"/svg/bar/",varbarlist$V1[i],"_",rr,".svg"), width=max(7,numitem*1), height=max(7,numitem*0.3),device = "svg",limitsize = FALSE, units = "in")
   }
 }
 
@@ -629,7 +642,7 @@ mergefigGen <- function(ii,progr){
       plot.reg <- plotXregion(data_filtered, ii, region_vector,filter(AR6DBIndload, Region %in% region_vector))
       # Construct the output base path (PNG and SVG will use this)
       ggsave(plot.reg, file = paste0(outdir, out_subdir, "png/line/", ii, "_", region_code, ".png"), device = "png", dpi = 72,width = width, height = height, limitsize = FALSE)    
-      ggsave(plot.reg, file = paste0(outdir, out_subdir, "svg/line/", ii, "_", region_code, ".svg"), device = "svg",width = width, height = height, units = "in", limitsize = FALSE)
+      ggsave_svg(plot.reg, file = paste0(outdir, out_subdir, "svg/line/", ii, "_", region_code, ".svg"), device = "svg",width = width, height = height, units = "in", limitsize = FALSE)
     }
   }
 # Plot settings for each region group
@@ -661,7 +674,7 @@ funcAreaXregionPlotGen <- function(AreaItem,progr){
         plot1 <- funcAreaPlotSpe(XX,XX2,XX3,AreaItem)
         plot3 <- plot1 + facet_wrap( ~ Region,scales="free_y",ncol=mergecolnum) + ggtitle(str_wrap(paste(AreaItem,SC,sep=" "), width=50))
         ggsave(plot3, file=paste0(outdir,"multiReg",RegC,"/png/merge/",SC,"_",MD,"_",AreaItem,".png"), device = "png", dpi = 72, width=mergecolnum*3, height=max(1,floor(numitem/mergecolnum))*5+2,limitsize=FALSE)
-        ggsave(plot3, file=paste0(outdir,"multiReg",RegC,"/svg/merge/",SC,"_",MD,"_",AreaItem,".svg"), width=mergecolnum*3, height=max(1,floor(numitem/mergecolnum))*5+2,device = "svg",limitsize=FALSE, units = "in")
+        ggsave_svg(plot3, file=paste0(outdir,"multiReg",RegC,"/svg/merge/",SC,"_",MD,"_",AreaItem,".svg"), width=mergecolnum*3, height=max(1,floor(numitem/mergecolnum))*5+2,device = "svg",limitsize=FALSE, units = "in")
       }
     }
   }

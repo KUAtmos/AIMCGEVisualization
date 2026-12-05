@@ -42,6 +42,7 @@ threadsnum <- min(floor(availableCores()/2),24)
 r2ppt <- 0 #Switch for ppt export. if you would like to export as ppt then assign 1 otherwise 0.  
 mergecolnum <- 6 #merge figure facet number of columns  
 CGEgdxcopy <- 0 # if you would like to copy and store the CGE IAMC template file make this parameter 1, otherwise 0.  
+svgout <- "off" # "on" writes an SVG next to every PNG. "off" (default) writes only the SVGs used in the pptx (data/pptlist.txt). All SVGs take about as much disk space as all PNGs (1.8 GB each for 45 scenarios in IntTool GlobalDef).  
 
 
 # Location:
