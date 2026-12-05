@@ -247,7 +247,10 @@ allmodel <- bind_rows(allmodel0, ref_collapsed) %>%
   select(ModName, Region, Var, SCENARIO, Y, Value)
 maxy <- max(allmodel$Y)
 #maxy <- 2050
-scenariolistext <- as.vector(scenariomap$SCENARIO[scenariomap$SCENARIO %in% unique(allmodel$SCENARIO)])
+#The line colours are keyed by the scenario labels of the data: the display names (scenariomap Name) for AIMHub output,
+#the scenario codes for IntTool output (submodule 2). With the codes for AIMHub output all lines were grey when Name differs.
+if(submodule!=2){scenariokey <- as.vector(scenariomap$Name)}else{scenariokey <- as.vector(scenariomap$SCENARIO)}
+scenariolistext <- unique(scenariokey[scenariokey %in% unique(allmodel$SCENARIO)])
 allmodel <- filter(allmodel,Y <= maxy)
 allmodelline <- filter(allmodel,Var %in% varlist$V1)
 allmodel_area <- filter(allmodel, Var %in% c(as.vector(areamap$Var),as.vector(areamappara$lineVar))) 
