@@ -195,8 +195,12 @@ CGEload0 <- 0
 allmodel0 <- CGEload1
 
 
+#Reference data are read directly from AIMHubData. They are not copied to ../data because runs at the same time would overwrite the copies.
+IEAgdx <- paste0(AIMHubdir,"data/AIMHubData/main/IEAEBIAMCTemplate.gdx")
+EDGARgdx <- paste0(AIMHubdir,"data/AIMHubData/EDGAR/output/gdx/aggregation/EDGARv8_0_summary.gdx")
+CEDSgdx <- paste0(AIMHubdir,"data/AIMHubData/main/CEDS_2025.gdx")
+
 #IEA energy balance information
-file.copy(paste0(AIMHubdir,"data/AIMHubData/main/IEAEBIAMCTemplate.gdx"), paste0("../data/IEAEBIAMCTemplate.gdx"),overwrite = TRUE)
 if(args[8]=="global"){
   IEAparaname <- c("IAMCtemp17","Sr17","VEMF")  
   EDGARparaname <- c("EDGAR_GAMS_Format_R17","R17","VEMF")  
@@ -208,21 +212,19 @@ if(args[8]=="global"){
   CEDSparaname <- c("EmisCEDSIAMC106","R","VIAMC")  
   FAOparaname <- c("IAMC_Template_ISO","IAMC_ISO","IAMC_VAR")  
 }
-eval(parse(text=paste0("IEAEB0 <- rgdx.param('../data/IEAEBIAMCTemplate.gdx','",IEAparaname[1],"') %>% rename('Value'=",IEAparaname[1],",'Var'=",IEAparaname[3],",'Y'=St,'Region'=",IEAparaname[2],",'SCENARIO'=SceEneMod) %>%
+eval(parse(text=paste0("IEAEB0 <- rgdx.param(IEAgdx,'",IEAparaname[1],"') %>% rename('Value'=",IEAparaname[1],",'Var'=",IEAparaname[3],",'Y'=St,'Region'=",IEAparaname[2],",'SCENARIO'=SceEneMod) %>%
   select(Region,Var,Y,Value,SCENARIO) %>% mutate(ModName='Reference')")))
 IEAEB0$Y <- as.numeric(levels(IEAEB0$Y))[IEAEB0$Y]
 IEAEB1 <- filter(IEAEB0,Y<=2022 & Y>=1990)
 
 #EDGAR emissions
-file.copy(paste0(AIMHubdir,"data/AIMHubData/EDGAR/output/gdx/aggregation/EDGARv8_0_summary.gdx"), paste0("../data/EDGARv8_0_summary.gdx"),overwrite = TRUE)
-eval(parse(text=paste0("EDGAR0 <- rgdx.param('../data/EDGARv8_0_summary.gdx','",EDGARparaname[1],"') %>% rename('Value'=",EDGARparaname[1],",'Var'=",EDGARparaname[3],",'Region'=",EDGARparaname[2],") %>%
+eval(parse(text=paste0("EDGAR0 <- rgdx.param(EDGARgdx,'",EDGARparaname[1],"') %>% rename('Value'=",EDGARparaname[1],",'Var'=",EDGARparaname[3],",'Region'=",EDGARparaname[2],") %>%
   select(Region,Var,Y,Value) %>% mutate(ModName='Reference',SCENARIO='EDGAR8.0')")))
 EDGAR0$Y <- as.numeric(levels(EDGAR0$Y))[EDGAR0$Y]
 EDGAR1 <- filter(EDGAR0,Y<=2023 & Y>=1990)
 
 #CEDS emissions
-file.copy(paste0(AIMHubdir,"data/AIMHubData/main/CEDS_2025.gdx"), paste0("../data/CEDS2025.gdx"),overwrite = TRUE)
-eval(parse(text=paste0("CEDS0 <- rgdx.param('../data/CEDS2025.gdx','",CEDSparaname[1],"') %>% rename('Value'=",CEDSparaname[1],",'Var'=",CEDSparaname[3],",'Region'=",CEDSparaname[2],") %>%
+eval(parse(text=paste0("CEDS0 <- rgdx.param(CEDSgdx,'",CEDSparaname[1],"') %>% rename('Value'=",CEDSparaname[1],",'Var'=",CEDSparaname[3],",'Region'=",CEDSparaname[2],") %>%
   select(Region,Var,Y,Value) %>% mutate(ModName='Reference',SCENARIO='CEDS2025')")))
 CEDS0$Y <- as.numeric(levels(CEDS0$Y))[CEDS0$Y]
 CEDS1 <- filter(CEDS0,Y<=2023 & Y>=1990)
